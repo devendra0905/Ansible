@@ -1,0 +1,258 @@
+# 1. VERSION, CONFIG & DOCUMENTATION
+# ==========================================
+
+# Check Ansible version, config path, and Python environment:
+ansible --version
+
+# View complete active Ansible configuration:
+ansible-config dump
+
+# View only configuration values that differ from defaults:
+ansible-config dump --only-changed
+
+# List all available Ansible configuration settings:
+ansible-config list
+
+# View full documentation and examples for a specific module:
+ansible-doc ansible.builtin.copy
+
+# Show a short YAML snippet example for a module:
+ansible-doc -s ansible.builtin.service
+
+# List all installed Ansible modules:
+ansible-doc -l
+
+# ==========================================
+# 2. INVENTORY MANAGEMENT
+# ==========================================
+
+# Display the entire inventory hierarchy in a tree/graph format:
+ansible-inventory -i /root/inventory/hosts --graph
+
+# Display inventory graph including all host/group variables:
+ansible-inventory -i /root/inventory/hosts --graph --vars
+
+# List all inventory hosts and variables in JSON format:
+ansible-inventory -i /root/inventory/hosts --list
+
+# View variables for a specific host:
+ansible-inventory -i /root/inventory/hosts --host <host-ip-or-name>
+
+# List all hosts matching a pattern without executing anything:
+ansible all -i /root/inventory/hosts --list-hosts
+
+# List hosts in a specific group (e.g., workers):
+ansible workers -i /root/inventory/hosts --list-hosts
+
+# ==========================================
+# 3. AD-HOC COMMANDS: CONNECTIVITY & SHELL
+# ==========================================
+
+# Test SSH and Python connectivity to all hosts:
+ansible all -i /root/inventory/hosts -m ping
+
+# Test connectivity for a specific group:
+ansible workers -i /root/inventory/hosts -m ping
+
+# Run a simple shell command on all hosts (default module is 'command'):
+ansible all -i /root/inventory/hosts -a "uptime"
+
+# Run a command requiring shell features (pipes, redirects, env vars):
+ansible all -i /root/inventory/hosts -m shell -a "df -h | grep -v tmpfs"
+
+# Run a command with sudo/root privilege escalation (-b = become):
+ansible all -i /root/inventory/hosts -b -a "cat /etc/shadow"
+
+# Run a command specifying a remote SSH user (-u) and private key:
+ansible all -i /root/inventory/hosts -u ec2-user --private-key=/root/.ssh/id_rsa -a "whoami"
+
+# Prompt for SSH password (-k) and sudo password (-K):
+ansible all -i /root/inventory/hosts -k -K -b -a "whoami"
+
+# Execute a local bash script on remote hosts:
+ansible all -i /root/inventory/hosts -b -m script -a "/path/to/local_script.sh"
+
+# Run a command with higher parallelism (-f = forks, default is 5):
+ansible all -i /root/inventory/hosts -f 20 -a "hostname"
+
+# Run a command in the background asynchronously (-B seconds, -P poll interval):
+ansible all -i /root/inventory/hosts -B 3600 -P 0 -a "sleep 60"
+
+# ==========================================
+# 4. AD-HOC COMMANDS: FACTS, FILES & PACKAGES
+# ==========================================
+
+# Gather all system facts (OS, IP, CPU, memory) from hosts:
+ansible all -i /root/inventory/hosts -m setup
+
+# Gather filtered facts (e.g., only IPv4 or memory facts):
+ansible all -i /root/inventory/hosts -m setup -a "filter=ansible_default_ipv4*"
+
+# Copy a file from control node to remote hosts:
+ansible all -i /root/inventory/hosts -b -m copy -a "src=/etc/hosts dest=/tmp/hosts mode=0644"
+
+# Fetch a file from remote hosts back to the control node:
+ansible all -i /root/inventory/hosts -m fetch -a "src=/var/log/messages dest=/tmp/fetched/"
+
+# Create a directory on remote hosts:
+ansible all -i /root/inventory/hosts -b -m file -a "path=/opt/myapp state=directory mode=0755 owner=root group=root"
+
+# Delete a file or directory on remote hosts:
+ansible all -i /root/inventory/hosts -b -m file -a "path=/tmp/testfile state=absent"
+
+# Install a package using yum/dnf (RHEL/Amazon Linux):
+ansible all -i /root/inventory/hosts -b -m dnf -a "name=git state=present"
+
+# Remove a package using dnf:
+ansible all -i /root/inventory/hosts -b -m dnf -a "name=httpd state=absent"
+
+# Update all packages on remote hosts:
+ansible all -i /root/inventory/hosts -b -m dnf -a "name=* state=latest"
+
+# Start and enable a systemd service:
+ansible all -i /root/inventory/hosts -b -m service -a "name=crond state=started enabled=yes"
+
+# Restart a service:
+ansible all -i /root/inventory/hosts -b -m service -a "name=nginx state=restarted"
+
+# Create a new Linux user on remote hosts:
+ansible all -i /root/inventory/hosts -b -m user -a "name=devops state=present shell=/bin/bash"
+
+# Remove a Linux user and their home directory:
+ansible all -i /root/inventory/hosts -b -m user -a "name=devops state=absent remove=yes"
+
+# Reboot remote hosts safely:
+ansible all -i /root/inventory/hosts -b -m reboot
+
+# ==========================================
+# 5. PLAYBOOK EXECUTION & CONTROL
+# ==========================================
+
+# Run a playbook:
+ansible-playbook -i /root/inventory/hosts site.yaml
+
+# Run a playbook with sudo privilege escalation:
+ansible-playbook -i /root/inventory/hosts -b site.yaml
+
+# Check YAML syntax without executing the playbook:
+ansible-playbook -i /root/inventory/hosts site.yaml --syntax-check
+
+# Dry-run mode (simulates changes without modifying remote hosts):
+ansible-playbook -i /root/inventory/hosts site.yaml --check
+
+# Dry-run with diff output (shows exact line-by-line file changes):
+ansible-playbook -i /root/inventory/hosts site.yaml --check --diff
+
+# List all tasks in a playbook without running them:
+ansible-playbook -i /root/inventory/hosts site.yaml --list-tasks
+
+# List all tags available in a playbook:
+ansible-playbook -i /root/inventory/hosts site.yaml --list-tags
+
+# List all hosts that a playbook will target:
+ansible-playbook -i /root/inventory/hosts site.yaml --list-hosts
+
+# Limit execution to specific host(s) or group(s):
+ansible-playbook -i /root/inventory/hosts site.yaml --limit 172.31.31.107
+
+# Run only tasks matching specific tags:
+ansible-playbook -i /root/inventory/hosts site.yaml --tags "install,config"
+
+# Skip tasks matching specific tags:
+ansible-playbook -i /root/inventory/hosts site.yaml --skip-tags "restart"
+
+# Start execution from a specific task name:
+ansible-playbook -i /root/inventory/hosts site.yaml --start-at-task="Start Nginx service"
+
+# Run playbook step-by-step (prompts y/n/c before every task):
+ansible-playbook -i /root/inventory/hosts site.yaml --step
+
+# Pass extra variables from the command line:
+ansible-playbook -i /root/inventory/hosts site.yaml -e "env=prod app_port=8080"
+
+# Pass extra variables from a JSON/YAML file:
+ansible-playbook -i /root/inventory/hosts site.yaml -e "@vars.yaml"
+
+# Increase verbosity for debugging (-v, -vv, -vvv, -vvvv for SSH debug):
+ansible-playbook -i /root/inventory/hosts site.yaml -vvv
+
+# Flush/clear cached facts before running:
+ansible-playbook -i /root/inventory/hosts site.yaml --flush-cache
+
+# Run a local playbook on the control node itself:
+ansible-playbook -c local -i localhost, sync-inventory.yaml
+
+# ==========================================
+# 6. ANSIBLE VAULT (SECRETS MANAGEMENT)
+# ==========================================
+
+# Create a new encrypted file:
+ansible-vault create secrets.yaml
+
+# Encrypt an existing plain-text file:
+ansible-vault encrypt secrets.yaml
+
+# View contents of an encrypted file without decrypting it on disk:
+ansible-vault view secrets.yaml
+
+# Edit an encrypted file directly:
+ansible-vault edit secrets.yaml
+
+# Decrypt an encrypted file back to plain text:
+ansible-vault decrypt secrets.yaml
+
+# Change the password of an encrypted file:
+ansible-vault rekey secrets.yaml
+
+# Encrypt a single string variable to paste inside a YAML file:
+ansible-vault encrypt_string 'MySecretPass123' --name 'db_password'
+
+# Run a playbook that uses Vault (prompt for password):
+ansible-playbook -i /root/inventory/hosts site.yaml --ask-vault-pass
+
+# Run a playbook using a Vault password file:
+ansible-playbook -i /root/inventory/hosts site.yaml --vault-password-file ~/.vault_pass.txt
+
+# ==========================================
+# 7. ANSIBLE GALAXY (ROLES & COLLECTIONS)
+# ==========================================
+
+# Create a new role directory skeleton:
+ansible-galaxy init roles/my_role
+
+# Install a role from Ansible Galaxy:
+ansible-galaxy role install geerlingguy.docker
+
+# List all installed roles:
+ansible-galaxy role list
+
+# Remove an installed role:
+ansible-galaxy role remove geerlingguy.docker
+
+# Install a collection (e.g., community.general or amazon.aws):
+ansible-galaxy collection install community.general
+
+# List all installed collections:
+ansible-galaxy collection list
+
+# Install roles and collections from a requirements.yaml file:
+ansible-galaxy install -r requirements.yaml
+
+# ==========================================
+# 8. DEBUGGING, CONSOLE & LINTING
+# ==========================================
+
+# Open an interactive Ansible shell (test modules/vars interactively):
+ansible-console -i /root/inventory/hosts
+
+# Pull and run playbooks directly from a Git repo (pull-based mode):
+ansible-pull -U https://github.com/user/repo.git site.yaml
+
+# Check playbooks for best practices and syntax issues (requires ansible-lint):
+ansible-lint site.yaml
+
+# Execute only one command in a single group via wildcard pattern:
+ansible "workers[0]" -i /root/inventory/hosts -a "uname -a"
+
+# Target all hosts EXCEPT a specific one:
+ansible "all:!172.31.6.96" -i /root/inventory/hosts -m ping
