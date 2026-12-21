@@ -1,7 +1,12 @@
+# Ansible
+
 # Release Notes
 
 -----
-19 December 2026
+
+21 December 2026
+
+Added central workflow for gh-pages and central repo template.
 
 -----
 17 December 2026
