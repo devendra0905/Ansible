@@ -1,15 +1,11 @@
 # AnsibleLabs
 
 # Release Notes
+---
+**Date:** 21 December 2026
 
------
+- Added central workflow for gh-pages and central repo template.
 
-21 December 2026
+---
 
-Added central workflow for gh-pages and central repo template.
-
------
-17 December 2026
-
-for any query, please contact to:
-singh.devops2107@gmail.com
+For any query, please contact: [singh.devops2107@gmail.com](mailto:singh.devops2107@gmail.com)
