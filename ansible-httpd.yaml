@@ -1,8 +1,16 @@
-- name: Install Apache Server
-hosts: all
-become:
-    - name: Install httpd
-      yum:
-         name:
-             - httpd
+---
+- name: Install and configure HTTPD web server
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install httpd package
+      ansible.builtin.yum:
+        name: httpd
         state: present
+
+    - name: Start and enable httpd service
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
